@@ -116,7 +116,7 @@ for(let i=0;i<t.length;i++){const c=t[i],b=r[r.length-1],j=b.length-1;
 if(k){if(c=='"'){if(t[i+1]=='"'){b[j]+=c;i++}else k=false}else b[j]+=c}
 else if(c=='"')k=true;else if(c==',')b.push("");else if(c=='\n')r.push([""]);else if(c!='\r')b[j]+=c}
 return r}
-function ikon(a){if(aman(a[8])){const i=el("img",null,"ikon");i.src=a[8];i.alt="";return i}return el("div",a[0][0],"ikon")}
+function ikon(a){if(aman(a[8])){const i=el("img",null,"ikon");i.src=a[8];i.alt="";i.onerror=()=>i.replaceWith(el("div",a[0][0],"ikon"));return i}return el("div",a[0][0],"ikon")}
 function tautan(a,isi,c){const l=el("a",null,c);l.href="#app-"+apps.indexOf(a);l.append(...isi);return l}
 function tombol(teks,fn){const b=el("button",teks);b.onclick=fn;return b}
 function daftar(){
@@ -204,7 +204,9 @@ function nexora(){
 const s=el("section");s.append(el("h2","Nexora App"));
 const baris=(a,info,aksi)=>{const i=el("div",null,"info");i.append(el("b",a[0]),el("br"),el("small",info));return [ikon(a),i,el("span",aksi,"pil")]};
 const chat=el("a",null,"baris");chat.href="https://morenoflorentino202-collab.github.io/Nexora-Chat/";
-chat.append(...baris(["Nexora Chat","","","","","","","",""],"Aplikasi web","Buka"));s.append(chat);
+chat.append(...baris(["Nexora Chat","","","","","","","",""],"Aplikasi web","Buka"));
+const apk=apps.find(x=>/^nexora\b/i.test(x[1])&&x[0].toLowerCase()=="nexora chat");
+s.append(apk?tautan(apk,baris(apk,"Aplikasi Android","⤓"),"baris"):chat);
 apps.filter(a=>/^nexora\b/i.test(a[1])&&a[0].toLowerCase()!="nexora chat").forEach(a=>s.append(tautan(a,baris(a,a[2],"⤓"),"baris")));
 return s}
 function gambar(){
@@ -239,8 +241,9 @@ const d=r.ok?await r.json():[];pakai(d);simpan(kunci,JSON.stringify(d))}catch(e)
 const sbh=x=>({apikey:SB_KEY,Authorization:"Bearer "+SB_KEY,...x});
 async function dariSupabase(){
 if(!SB_URL)return;
-try{const r=await fetch(SB_URL+"/rest/v1/kiriman?select=nama,pengembang,kategori,deskripsi,versi,link,ukuran&disetujui=eq.true",{headers:sbh()});if(!r.ok)return;
-const d=await r.json();apps=[...apps,...d.map(x=>[x.nama,x.pengembang,x.kategori,x.deskripsi,x.versi||"1.0",x.link||"",x.ukuran||"","","",""])];gambar()}catch(e){}}
+try{const ambil=k=>fetch(SB_URL+"/rest/v1/kiriman?select=nama,pengembang,kategori,deskripsi,versi,link,ukuran"+k+"&disetujui=eq.true",{headers:sbh()});
+let r=await ambil(",ikon");if(!r.ok)r=await ambil("");if(!r.ok)return;
+const d=await r.json();apps=[...apps,...d.map(x=>[x.nama,x.pengembang,x.kategori,x.deskripsi,x.versi||"1.0",x.link||"",x.ukuran||"","",x.ikon||"",""])];gambar()}catch(e){}}
 let formKirim;
 function buatForm(){
 const f=el("form");
@@ -248,17 +251,23 @@ const isian=(ph,maks)=>{const i=el("input");i.placeholder=ph;i.maxLength=maks;i.
 const nama=isian("Nama aplikasi",60),dev=isian("Nama pembuat",60),kontak=isian("Email atau WhatsApp (tidak ditampilkan)",100),versi=isian("Versi, contoh 1.0",20),des=isian("Deskripsi singkat",500);
 const kat=el("select");["Aplikasi","Game"].forEach(k=>kat.append(el("option",k)));kat.setAttribute("aria-label","Kategori");
 const file=el("input");file.type="file";file.accept=".apk";file.required=true;file.setAttribute("aria-label","File APK");
+const gbr=el("input");gbr.type="file";gbr.accept="image/png,image/jpeg";gbr.setAttribute("aria-label","Ikon aplikasi");
 const kirim=el("button","Kirim APK","utama"),status=el("p",null,"mut");status.setAttribute("role","status");
-f.append(kat,file,kirim,status);
+f.append(kat,el("small","File APK"),file,el("small","Ikon (opsional, PNG/JPG persegi, maks. 1 MB)"),gbr,kirim,status);
 f.onsubmit=async e=>{e.preventDefault();
 const a=file.files[0];
 if(!/\.apk$/i.test(a.name)){status.textContent="Pilih file berakhiran .apk";return}
 if(a.size>52428800){status.textContent="Ukuran maksimal 50 MB.";return}
+const g=gbr.files[0];
+if(g&&(!/^image\/(png|jpeg)$/.test(g.type)||g.size>1048576)){status.textContent="Ikon harus PNG/JPG, maksimal 1 MB.";return}
 kirim.disabled=true;status.textContent="Mengunggah, jangan tutup halaman…";
 try{
 const jalur=Date.now()+"-"+Math.random().toString(36).slice(2,8)+".apk";
 let r=await fetch(SB_URL+"/storage/v1/object/kiriman/"+jalur,{method:"POST",headers:sbh({"Content-Type":"application/vnd.android.package-archive"}),body:a});if(!r.ok)throw 0;
-r=await fetch(SB_URL+"/rest/v1/kiriman",{method:"POST",headers:sbh({"Content-Type":"application/json",Prefer:"return=minimal"}),body:JSON.stringify({nama:nama.value,pengembang:dev.value,kategori:kat.value,deskripsi:des.value,versi:versi.value,kontak:kontak.value,file_path:jalur,ukuran:(a.size/1048576).toFixed(1).replace(".",",")+" MB"})});if(!r.ok)throw 0;
+let jalurIkon;
+if(g){jalurIkon=jalur.replace(".apk",g.type=="image/png"?".png":".jpg");
+r=await fetch(SB_URL+"/storage/v1/object/kiriman/"+jalurIkon,{method:"POST",headers:sbh({"Content-Type":g.type}),body:g});if(!r.ok)throw 0}
+r=await fetch(SB_URL+"/rest/v1/kiriman",{method:"POST",headers:sbh({"Content-Type":"application/json",Prefer:"return=minimal"}),body:JSON.stringify({nama:nama.value,pengembang:dev.value,kategori:kat.value,deskripsi:des.value,versi:versi.value,kontak:kontak.value,file_path:jalur,file_ikon:jalurIkon,ukuran:(a.size/1048576).toFixed(1).replace(".",",")+" MB"})});if(!r.ok)throw 0;
 f.reset();status.textContent="Terkirim. Admin akan memeriksanya."
 }catch(x){status.textContent="Gagal mengirim. Periksa internet lalu coba lagi."}
 kirim.disabled=false};
