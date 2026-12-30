@@ -104,8 +104,8 @@ const FORM_URL="";   // tautan Google Form
 const CSV_URL="";    // tautan CSV tab "Disetujui"
 // Urutan kolom: nama, pengembang, kategori, deskripsi, versi, link, ukuran, usia, ikon, screenshot
 // Kolom screenshot: beberapa tautan gambar dipisah spasi
-const SB_URL="";  // Project URL Supabase, contoh https://abcd.supabase.co
-const SB_KEY="";  // kunci anon / publishable (JANGAN service_role atau secret)
+const SB_URL="https://lrkgbcsmrcrnoimqhrrw.supabase.co";  // Project URL Supabase, contoh https://abcd.supabase.co
+const SB_KEY="sb_publishable_dykWM0fp5Aom-TnimXMdfA_JQIj4AcQ";  // kunci anon / publishable (JANGAN service_role atau secret)
 const contoh=[];
 const $=id=>document.getElementById(id);
 let apps=[],menu="App",tab="unggul",q="",cariBuka=false;
@@ -197,6 +197,7 @@ baris("🗑","Hapus data","Nama dan pilihan tampilan",()=>{try{["nx-nama","nx-be
 cari.oninput=()=>rows.forEach(r=>r.style.display=r.textContent.toLowerCase().includes(cari.value.toLowerCase())?"":"none");
 isi.splice(1,1,cari,pv,...rows)}
 if(menu=="Launch"){
+const langkah=[["1","Kirim aplikasi","Isi data dan pilih file APK"],["2","Diperiksa admin","Keamanan dan kepemilikan dicek"],["3","Tayang","Muncul di Nexora App Store"]].map(([no,j,k])=>{const r=el("div",null,"langkah"),t=el("div");t.append(el("b",j),el("br"),el("small",k));r.append(el("span",no),t);return r});
 isi.push(el("p","Rilis aplikasimu di Nexora, gratis."),...langkah,SB_URL?(formKirim=formKirim||buatForm()):el("p","Pengajuan belum dibuka.","mut"),el("p","APK hanya bisa dipasang di Android. Jangan kirim aplikasi bajakan atau modifikasi.","mut"))}
 $("layar").replaceChildren(...isi)}
 function nexora(){
