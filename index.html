@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111126">
+<title>Nexora App Store: unduh aplikasi Android independen</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600;700&family=Outfit:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:#000;color:#f5f5f7;font:15px/1.4 system-ui,sans-serif;padding-bottom:110px;overflow-wrap:anywhere}
+main{max-width:640px;margin:auto;padding:16px 20px}
+a{color:inherit;text-decoration:none}
+h1{font-size:1.9rem;margin:8px 0 16px}h2{font-size:1.2rem;margin:28px 0 12px}
+.atas{display:flex;justify-content:space-between;align-items:center}
+button,.pil{font:inherit;border:0;background:#2b2c31;color:#f5f5f7;border-radius:99px;min-height:44px;padding:0 20px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+input{width:100%;font:inherit;background:#1c1d22;color:inherit;border:0;border-radius:99px;padding:12px 18px}
+.banner{display:flex;flex-direction:column;justify-content:flex-end;min-height:200px;border-radius:24px;padding:22px;margin-top:14px;background:linear-gradient(135deg,#8b5cf6,#ec4899 65%,#22d3ee)}
+.banner b{font-size:1.6rem}
+.tab{display:flex;gap:8px;margin-top:20px}.tab button{background:none;color:#a0a1a8}.tab [aria-current=true]{background:#38393f;color:#fff;font-weight:700}
+.rak{display:flex;gap:20px;overflow-x:auto}
+.petak{flex:0 0 100px;text-align:center}.petak .pil{width:100%;margin-top:8px}.petak small{display:block}
+.ikon{width:100px;height:100px;flex:none;border-radius:32%;display:grid;place-items:center;font-size:2.4rem;font-weight:700;object-fit:cover;background:linear-gradient(135deg,#8b5cf6,#ec4899)}
+.baris{display:flex;gap:16px;align-items:center;margin-bottom:16px}.baris .info{flex:1;min-width:0}
+small,.mut{color:#a0a1a8}
+.foto{display:flex;gap:14px;overflow-x:auto}.foto img{height:300px;border-radius:14px}
+.unduh{position:fixed;left:20px;right:20px;bottom:20px;max-width:600px;margin:auto;background:linear-gradient(110deg,#8b5cf6,#d946ef);font-weight:700}
+nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));display:flex;background:#2b2c31ee;border-radius:40px;padding:6px}
+nav button{flex-direction:column;background:none;min-width:92px;padding:8px;font-size:.85rem}
+nav [aria-current=true]{background:#45464d;font-weight:700}
+body{background:radial-gradient(ellipse at 10% 0%,rgba(139,92,246,.22),transparent 35%),radial-gradient(ellipse at 100% 100%,rgba(34,211,238,.12),transparent 35%),#111126 fixed;font-family:'DM Sans',system-ui,sans-serif}
+h1,h2,.merek b{font-family:Outfit,system-ui,sans-serif}
+.merek{display:flex;align-items:center;gap:11px;margin:4px 0}.merek b{display:block;font-size:23px;letter-spacing:1px;line-height:1.1}.merek small{font-size:11px}
+.logo{width:43px;height:43px;border-radius:15px;display:grid;place-items:center;font-size:22px;background:linear-gradient(135deg,#8b5cf6,#ec4899 65%,#22d3ee);box-shadow:0 7px 24px #8b5cf655}
+.banner{background:linear-gradient(115deg,#6536ba,#b13e9d 60%,#2769a9)}
+button,.pil{background:#202039;border:1px solid #ffffff12;border-radius:14px}
+input{background:#19192d;border-radius:14px}
+.ikon{box-shadow:0 7px 20px #8b5cf633}
+.tab [aria-current=true],.unduh{background:linear-gradient(110deg,#8b5cf6,#d946ef);border:0}
+.tab button{border-color:transparent;background:none}.tab button[aria-current=true]{background:linear-gradient(110deg,#8b5cf6,#c026d3)}
+nav{left:0;right:0;bottom:0;transform:none;justify-content:space-around;border-radius:0;background:#17172aee;backdrop-filter:blur(14px);border-top:1px solid #ffffff12;padding:6px 5px calc(6px + env(safe-area-inset-bottom))}
+nav button,nav [aria-current=true]{background:none;border:0;color:#8888a7;font-size:11px}
+nav button span:first-child{font-size:19px}nav button[aria-current=true]{color:#c4a5fd}
+body{padding-bottom:120px}body.besar{zoom:1.15}.tab{overflow-x:auto}
+nav{background:none;border:0;backdrop-filter:none;justify-content:center;gap:12px;pointer-events:none;bottom:10px;padding:0 6px env(safe-area-inset-bottom)}
+nav button,nav [aria-current=true]{pointer-events:auto;flex:0 0 72px;height:72px;min-width:0;padding:0;justify-content:center;border-radius:50%;color:#fff;border:1px solid #ffffff40;box-shadow:0 8px 20px #8b5cf655;background:radial-gradient(circle at 30% 22%,#ffffff55,transparent 30%),linear-gradient(135deg,#3b2a78,#6d2a72 55%,#1f4f7a)}
+nav button[aria-current=true]{color:#fff;transform:translateY(-10px);background:radial-gradient(circle at 30% 22%,#ffffff80,transparent 30%),linear-gradient(135deg,#8b5cf6,#ec4899)}
+.tab button{flex:none;padding:0 16px;white-space:nowrap}
+nav{padding-top:34px;bottom:0;padding-bottom:calc(10px + env(safe-area-inset-bottom));background:linear-gradient(transparent,#111126 55%)}
+nav button{gap:4px;line-height:1}nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pv{display:flex;flex-direction:column;align-items:center;gap:4px;margin:20px 0}.pv b{font:700 20px Outfit,sans-serif}
+.bulat{width:100px;height:100px;border-radius:50%;display:grid;place-items:center;font-size:40px;font-weight:800;color:#fff;background:linear-gradient(135deg,#8b5cf6,#ec4899);box-shadow:0 0 0 3px #111126,0 0 0 6px #a78bfa;margin-bottom:10px}
+button.set{display:flex;width:100%;justify-content:flex-start;gap:16px;text-align:left;padding:14px 16px;margin-bottom:8px;border:0;border-radius:17px;background:#8b5cf61a}
+.ik{width:38px;height:38px;flex:none;border-radius:12px;display:grid;place-items:center;background:#8b5cf62e}
+.teks{flex:1;min-width:0}.teks b,.teks small{display:block}
+.sakelar{width:37px;height:21px;flex:none;border-radius:20px;background:#77778f;padding:3px}.sakelar::after{content:"";display:block;width:15px;height:15px;border-radius:50%;background:#fff}
+[aria-pressed=true] .sakelar{background:#8b5cf6}[aria-pressed=true] .sakelar::after{transform:translateX(16px)}
+body.terang{color-scheme:light;background:#f4f3fa;color:#1c1a2e}
+.terang button:not([aria-current=true]):not(nav button),.terang .pil,.terang input{background:#e9e7f4;color:#1c1a2e}
+.terang button.set{background:#fff}.terang small,.terang .mut{color:#5d5b75}.terang nav{background:linear-gradient(transparent,#f4f3fa 55%)}
+.banner,.terang .banner{color:#fff}
+html{background:#111126}
+body,body.terang{background:none;min-height:100vh;min-height:100dvh}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 10% 0%,rgba(139,92,246,.22),transparent 35%),radial-gradient(ellipse at 100% 100%,rgba(34,211,238,.12),transparent 35%),#111126}
+body.terang::before{background:#f4f3fa}
+html:has(body.terang){background:#f4f3fa}
+.ikon{width:64px;height:64px;font-size:1.5rem}
+.petak{flex-basis:76px;font-size:.8rem}.petak .ikon{margin:0 auto}.petak .pil{min-height:34px}
+.rak{gap:14px}.baris{gap:12px;margin-bottom:12px}.baris .pil{min-height:36px}
+.banner{min-height:150px}
+h2{display:flex;align-items:center;gap:10px}h2::before{content:"";width:4px;height:1em;border-radius:4px;background:linear-gradient(#8b5cf6,#ec4899)}
+.banner{position:relative;overflow:hidden;box-shadow:0 14px 34px #8b5cf640}
+.banner::after{content:"✦";position:absolute;right:14px;top:-22px;font-size:130px;color:#ffffff2e}
+.baris,.langkah{background:#8b5cf612;border:1px solid #ffffff12;border-radius:18px;padding:12px}
+.petak .pil,.baris .pil,a.pil{background:linear-gradient(110deg,#8b5cf6,#d946ef);border:0;color:#fff;font-weight:700}
+.langkah{display:flex;gap:14px;align-items:center;margin-bottom:10px}
+.langkah>span{width:36px;height:36px;flex:none;border-radius:12px;display:grid;place-items:center;font-weight:800;color:#fff;background:linear-gradient(135deg,#8b5cf6,#ec4899)}
+#layar{animation:muncul .3s ease-out}@keyframes muncul{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){#layar{animation:none}}
+.terang .baris,.terang .langkah{background:#fff}
+.bundar{width:56px;height:56px;min-width:56px;min-height:56px;flex:none;padding:0;border-radius:50%;font-size:1.5rem}
+.duo{display:flex;background:#202039;border-radius:40px}.duo .bundar{border:0;background:none}
+.kepala{display:flex;gap:20px;align-items:center}.kepala .ikon{width:104px;height:104px}
+.skor{display:flex;gap:24px;align-items:center}.angka{text-align:center}.angka strong{font-size:3.6rem;line-height:1.1}.bintang{font-size:1.4rem;color:#b9b9c6}.skor>div:last-child{flex:1}
+.bar{display:flex;align-items:center;gap:12px}.bar i{flex:1;height:8px;border-radius:8px;background:#ffffff24;overflow:hidden}.bar u{display:block;height:100%;background:#d6d6e0}
+button.garis{background:none;border:0;padding:0;text-decoration:underline;font-weight:700;font-size:1.1rem;margin:14px 0}
+select{width:100%;font:inherit;padding:12px;border-radius:14px;background:#19192d;color:#fff;border:0;margin-bottom:8px}
+.foto{margin-top:16px}.foto img{height:260px}.kosong{flex:0 0 140px;height:250px;border-radius:14px;background:#8b5cf61a;display:grid;place-items:center;text-align:center;padding:12px;color:#a0a1a8}
+.bilah{position:fixed;left:0;right:0;bottom:0;display:flex;align-items:center;gap:14px;padding:14px 20px calc(14px + env(safe-area-inset-bottom));background:#111126;max-width:640px;margin:auto}
+.bilah b{flex:1}.utama{width:100%;justify-content:center;text-align:center;font:700 1rem inherit;font-family:inherit;padding:14px;border-radius:99px;border:0;color:#fff;background:linear-gradient(110deg,#8b5cf6,#d946ef)}
+.cincin{width:48px;height:48px;border-radius:50%;background:conic-gradient(#8b5cf6 var(--p,8%),#ffffff33 0);mask:radial-gradient(transparent 55%,#000 58%)}
+.terang .duo,.terang .bilah{background:#e9e7f4}
+.petak{flex-basis:96px;min-width:0}.petak b,.petak small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.petak b{margin-top:6px}
+</style>
+</head>
+<body>
+<main id="layar">Memuat…</main>
+<nav id="nav"><button data-m="App"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg><span>App</span></button><button data-m="Account"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-8 16-8 16 0"/></svg><span>Account</span></button><button data-m="Setting"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4"/></svg><span>Setting</span></button><button data-m="Launch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg><span>Launch</span></button></nav>
+<script>
+// === ISI DUA BARIS INI ===
+const FORM_URL="";   // tautan Google Form
+const CSV_URL="";    // tautan CSV tab "Disetujui"
+// Urutan kolom: nama, pengembang, kategori, deskripsi, versi, link, ukuran, usia, ikon, screenshot
+// Kolom screenshot: beberapa tautan gambar dipisah spasi
+const contoh=[];
+const $=id=>document.getElementById(id);
+let apps=[],menu="App",tab="unggul",q="",cariBuka=false;
+const aman=u=>/^https:\/\//.test(u);
+function el(t,isi,c){const e=document.createElement(t);if(c)e.className=c;if(isi!=null)e.textContent=isi;return e}
+function csv(t){const r=[[""]];let k=false;
+for(let i=0;i<t.length;i++){const c=t[i],b=r[r.length-1],j=b.length-1;
+if(k){if(c=='"'){if(t[i+1]=='"'){b[j]+=c;i++}else k=false}else b[j]+=c}
+else if(c=='"')k=true;else if(c==',')b.push("");else if(c=='\n')r.push([""]);else if(c!='\r')b[j]+=c}
+return r}
+function ikon(a){if(aman(a[8])){const i=el("img",null,"ikon");i.src=a[8];i.alt="";return i}return el("div",a[0][0],"ikon")}
+function tautan(a,isi,c){const l=el("a",null,c);l.href="#app-"+apps.indexOf(a);l.append(...isi);return l}
+function tombol(teks,fn){const b=el("button",teks);b.onclick=fn;return b}
+function daftar(){
+const kotak=$("hasil");kotak.replaceChildren();
+let d=apps.filter(a=>(tab!="Game"||a[2]=="Game")&&(tab!="Aplikasi"||a[2]!="Game")&&(a[0]+a[1]).toLowerCase().includes(q.toLowerCase()));
+if(!d.length){kotak.append(el("p","Belum ada aplikasi di sini.","mut"));return}
+if(tab=="unggul"&&!q){
+const rak=el("div",null,"rak");
+d.slice(0,8).forEach(a=>rak.append(tautan(a,[ikon(a),el("b",a[0]),el("small",a[1]),el("span","⤓","pil")],"petak")));
+kotak.append(el("h2","Baru ditambahkan"),rak)}
+else d=[...d].sort((x,y)=>x[0].localeCompare(y[0]));
+kotak.append(el("h2",q?"Hasil pencarian":"Daftar aplikasi"));
+d.forEach(a=>{const i=el("div",null,"info");i.append(el("b",a[0]),el("br"),el("small",a[1]+" • Gratis"));kotak.append(tautan(a,[ikon(a),i,el("span","⤓","pil")],"baris"))})}
+function detail(a){
+const kunci="nx-ulas-"+a[0];let ulas=null;try{ulas=JSON.parse(baca(kunci))}catch(e){}
+const bulat=(t,label,fn)=>{const b=tombol(t,fn);b.className="bundar";b.setAttribute("aria-label",label);return b};
+const atas=el("div",null,"atas"),kanan=el("div",null,"duo");
+kanan.append(bulat("⌕","Cari",()=>{cariBuka=true;menu="App";location.hash=""}),bulat("⋮","Bagikan",()=>{if(navigator.share)navigator.share({title:a[0],url:location.href}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(location.href)}));
+atas.append(bulat("‹","Kembali",()=>location.hash=""),kanan);
+const kepala=el("div",null,"kepala"),i=el("div");
+[a[1],ulas?"★ "+ulas.n+" (kamu)":"Belum ada peringkat",a[6],a[7]&&"Usia "+a[7],"#"+a[2]].filter(Boolean).forEach(t=>i.append(el("div",t,"mut")));
+kepala.append(ikon(a),i);
+const skor=el("div",null,"skor"),kiri=el("div",null,"angka"),grafik=el("div");
+kiri.append(el("strong",ulas?ulas.n+",0":"–"),el("div",ulas?"★".repeat(ulas.n)+"☆".repeat(5-ulas.n):"☆☆☆☆☆","bintang"));
+[5,4,3,2,1].forEach(n=>{const r=el("div",null,"bar"),g=el("i"),isiBar=el("u");isiBar.style.width=ulas&&ulas.n==n?"100%":"0";g.append(isiBar);r.append(el("span",n),g);grafik.append(r)});
+skor.append(kiri,grafik);
+const form=el("div");form.hidden=true;const pilih=el("select"),teks=el("input");
+pilih.setAttribute("aria-label","Jumlah bintang");teks.placeholder="Tulis ulasan";teks.maxLength=200;teks.value=ulas?ulas.t:"";
+[5,4,3,2,1].forEach(n=>{const o=el("option",n+" bintang");o.value=n;pilih.append(o)});if(ulas)pilih.value=ulas.n;
+form.append(pilih,teks,tombol("Simpan",()=>{if(simpan(kunci,JSON.stringify({n:+pilih.value,t:teks.value,d:new Date().toLocaleDateString("id-ID",{day:"numeric",month:"short",year:"numeric"})})))gambar()}));
+const tambah=tombol(ulas?"Ubah peringkat":"Tambah peringkat",()=>form.hidden=!form.hidden);tambah.className="garis";
+const review=el("div");
+if(ulas)review.append(el("p","Kamu  "+"★".repeat(ulas.n)+"  "+ulas.d),el("small","Versi "+a[4]+" • hanya terlihat di perangkat ini"),el("p",ulas.t));
+const foto=el("div",null,"foto"),gbr=a[9].split(/\s+/).filter(aman);
+gbr.forEach(u=>{const g=el("img");g.src=u;g.alt="Tangkapan layar "+a[0];foto.append(g)});
+if(!gbr.length)[1,2,3].forEach(()=>foto.append(el("div","Belum ada tangkapan layar","kosong")));
+$("layar").replaceChildren(atas,el("h1",a[0]),kepala,el("h2","Peringkat dan ulasan"),skor,tambah,form,review,foto,el("h2","Tentang aplikasi"),el("p",a[3]),el("small","Versi "+a[4]),bilah(a))}
+function bilah(a){
+const w=el("div",null,"bilah");
+if(!aman(a[5])){w.append(el("button","Contoh, tidak bisa diunduh","utama"));return w}
+const awal=()=>{const b=tombol("Unduh APK",mulaiUnduh);b.className="utama";w.replaceChildren(b)};
+async function mulaiUnduh(){
+const stop=new AbortController();let jeda=false,lanjut=null;
+const info=el("b","Menghubungkan…"),p=tombol("❚❚",()=>{jeda=!jeda;p.textContent=jeda?"▶":"❚❚";if(!jeda&&lanjut)lanjut()}),x=tombol("✕",()=>{stop.abort();if(lanjut)lanjut();awal()});
+p.className=x.className="bundar";p.setAttribute("aria-label","Jeda atau lanjutkan");x.setAttribute("aria-label","Batalkan");
+const cincin=el("span",null,"cincin");w.replaceChildren(cincin,info,p,x);
+const mb=n=>(n/1048576).toFixed(2).replace(".",",")+"MB";
+try{
+const r=await fetch(a[5],{signal:stop.signal});if(!r.ok||!r.body)throw 0;
+const total=+r.headers.get("content-length"),baca_=r.body.getReader(),potong=[];let n=0;
+for(;;){if(jeda)await new Promise(s=>lanjut=s);
+const {done,value}=await baca_.read();if(done)break;potong.push(value);n+=value.length;
+info.textContent=mb(n)+(total?" / "+mb(total):"");if(total)cincin.style.setProperty("--p",n/total*100+"%")}
+if(stop.signal.aborted)return;
+const l=el("a");l.href=URL.createObjectURL(new Blob(potong,{type:"application/vnd.android.package-archive"}));l.download=a[0]+".apk";l.click();awal()
+}catch(e){if(stop.signal.aborted)return;
+const l=el("a","Unduh lewat browser","utama");l.href=a[5];l.rel="noopener noreferrer";w.replaceChildren(l)}}
+awal();return w}
+function baca(k){try{return localStorage.getItem(k)||""}catch(e){return ""}}
+function simpan(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}}
+function halaman(atas){
+const isi=[atas,el("h2",menu=="Launch"?"Launch aplikasimu":menu)];
+if(menu=="Account"){
+const n=el("input");n.placeholder="Nama panggilan";n.value=baca("nx-nama");n.setAttribute("aria-label","Nama panggilan");
+const s=tombol("Simpan",()=>{s.textContent=simpan("nx-nama",n.value)?"Tersimpan":"Gagal menyimpan"});
+const bl=el("div",(n.value||"T")[0].toUpperCase(),"bulat"),pv=el("div",null,"pv");pv.append(bl,el("b",n.value||"Tamu"));
+isi.push(pv,el("p","Profil ini hanya tersimpan di perangkatmu. Belum ada login.","mut"),n,el("p"),s)}
+if(menu=="Setting"){
+const nama=baca("nx-nama")||"Tamu",pv=el("div",null,"pv");pv.append(el("div",nama[0].toUpperCase(),"bulat"),el("b",nama),el("small","Tersimpan di perangkat ini"));
+const cari=el("input");cari.placeholder="Cari pengaturan";cari.setAttribute("aria-label","Cari pengaturan");
+const baris=(ic,judul,ket,fn,aktif)=>{const r=tombol("",fn);r.className="set";const t=el("span",null,"teks");t.append(el("b",judul),el("small",ket));r.append(el("span",ic,"ik"),t);
+if(aktif!==undefined){r.setAttribute("aria-pressed",aktif);r.append(el("span",null,"sakelar"))}return r};
+const ubah=(kelas,k)=>()=>{simpan(k,document.body.classList.toggle(kelas)?"1":"");gambar()};
+const rows=[baris("👤","Profil","Ubah nama panggilan",()=>{menu="Account";gambar()}),
+baris("🎨","Mode terang","Tampilan cerah",ubah("terang","nx-terang"),document.body.classList.contains("terang")),
+baris("🔠","Teks besar","Lebih mudah dibaca",ubah("besar","nx-besar"),document.body.classList.contains("besar")),
+baris("🗑","Hapus data","Nama dan pilihan tampilan",()=>{try{["nx-nama","nx-besar","nx-terang",CSV_URL].forEach(k=>k&&localStorage.removeItem(k))}catch(e){}location.reload()})];
+cari.oninput=()=>rows.forEach(r=>r.style.display=r.textContent.toLowerCase().includes(cari.value.toLowerCase())?"":"none");
+isi.splice(1,1,cari,pv,...rows)}
+if(menu=="Launch"){
+const f=el("a",FORM_URL?"Ajukan aplikasi, gratis":"Formulir belum dibuka","pil");if(FORM_URL)f.href=FORM_URL;
+const langkah=[["1","Isi formulir","Nama, deskripsi, dan tautan APK"],["2","Diperiksa admin","Keamanan dan kepemilikan dicek"],["3","Tayang","Muncul di Nexora App Store"]].map(([no,j,k])=>{const r=el("div",null,"langkah"),t=el("div");t.append(el("b",j),el("br"),el("small",k));r.append(el("span",no),t);return r});
+isi.push(el("p","Rilis aplikasimu di Nexora, gratis."),...langkah,f,el("p","APK hanya bisa dipasang di Android. Jangan kirim aplikasi bajakan atau modifikasi.","mut"))}
+$("layar").replaceChildren(...isi)}
+function nexora(){
+const s=el("section");s.append(el("h2","Nexora App"));
+const baris=(a,info,aksi)=>{const i=el("div",null,"info");i.append(el("b",a[0]),el("br"),el("small",info));return [ikon(a),i,el("span",aksi,"pil")]};
+const chat=el("a",null,"baris");chat.href="https://morenoflorentino202-collab.github.io/Nexora-Chat/";
+chat.append(...baris(["Nexora Chat","","","","","","","",""],"Aplikasi web","Buka"));s.append(chat);
+apps.filter(a=>/^nexora\b/i.test(a[1])&&a[0].toLowerCase()!="nexora chat").forEach(a=>s.append(tautan(a,baris(a,a[2],"⤓"),"baris")));
+return s}
+function gambar(){
+const a=apps[(location.hash.match(/^#app-(\d+)$/)||[])[1]];
+$("nav").hidden=!!a;$("nav").style.display=a?"none":"";
+if(a){detail(a);scrollTo(0,0);return}
+document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-current",b.dataset.m==menu));
+const atas=el("div",null,"atas");const merek=el("div",null,"merek"),nm=el("div");
+nm.append(el("b","NEXORA"),el("small","App Store"));merek.append(el("span",'✦',"logo"),nm);atas.append(merek);
+if(menu!="App"){halaman(atas);return}
+const cari=el("input");cari.type="search";cari.placeholder="Cari";cari.value=q;cari.hidden=!cariBuka;cari.setAttribute("aria-label","Cari");
+cari.oninput=()=>{q=cari.value;daftar()};
+const s=tombol("⌕",()=>{cariBuka=!cariBuka;cari.hidden=!cariBuka;if(cariBuka)cari.focus();else{q=cari.value="";daftar()}});s.setAttribute("aria-label","Cari");atas.append(s);
+const banner=el("div",null,"banner");banner.append(el("b","Karya pembuat independen"),el("span","Gratis diunduh, gratis diajukan."));
+const t=el("div",null,"tab");
+[["unggul","Diunggulkan"],["Game","Game"],["Aplikasi","Aplikasi"],["az","A–Z"]].forEach(([k,n])=>{const b=tombol(n,()=>{tab=k;gambar()});b.setAttribute("aria-current",tab==k);t.append(b)});
+const h=el("div");h.id="hasil";
+$("layar").replaceChildren(atas,cari,banner,nexora(),t,h);daftar()}
+function isi(t){apps=csv(t).slice(1).filter(a=>a[0]&&a[0].trim()).map(a=>Array.from({length:10},(_,i)=>(a[i]||"").trim())).reverse();gambar()}
+async function mulai(){
+if(!CSV_URL){apps=contoh;gambar();return}
+let lama=null;try{lama=localStorage.getItem(CSV_URL)}catch(e){}
+if(lama)isi(lama);
+try{const r=await fetch(CSV_URL);if(!r.ok)throw 0;const t=await r.text();isi(t);try{localStorage.setItem(CSV_URL,t)}catch(e){}}
+catch(e){if(!lama)$("layar").textContent="Daftar gagal dimuat. Periksa internet lalu muat ulang."}}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{menu=b.dataset.m;gambar();scrollTo(0,0)});
+onhashchange=gambar;
+if(baca("nx-terang"))document.body.classList.add("terang");
+if(baca("nx-besar"))document.body.classList.add("besar");
+mulai();
+</script>
+</body>
+</html>
