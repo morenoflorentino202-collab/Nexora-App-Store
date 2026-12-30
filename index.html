@@ -92,6 +92,7 @@ select{width:100%;font:inherit;padding:12px;border-radius:14px;background:#19192
 .cincin{width:48px;height:48px;border-radius:50%;background:conic-gradient(#8b5cf6 var(--p,8%),#ffffff33 0);mask:radial-gradient(transparent 55%,#000 58%)}
 .terang .duo,.terang .bilah{background:#e9e7f4}
 .petak{flex-basis:96px;min-width:0}.petak b,.petak small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.petak b{margin-top:6px}
+form input,form select{margin-bottom:10px}.utama:disabled{opacity:.5}
 </style>
 </head>
 <body>
@@ -103,6 +104,8 @@ const FORM_URL="";   // tautan Google Form
 const CSV_URL="";    // tautan CSV tab "Disetujui"
 // Urutan kolom: nama, pengembang, kategori, deskripsi, versi, link, ukuran, usia, ikon, screenshot
 // Kolom screenshot: beberapa tautan gambar dipisah spasi
+const SB_URL="";  // Project URL Supabase, contoh https://abcd.supabase.co
+const SB_KEY="";  // kunci anon / publishable (JANGAN service_role atau secret)
 const contoh=[];
 const $=id=>document.getElementById(id);
 let apps=[],menu="App",tab="unggul",q="",cariBuka=false;
@@ -194,9 +197,7 @@ baris("🗑","Hapus data","Nama dan pilihan tampilan",()=>{try{["nx-nama","nx-be
 cari.oninput=()=>rows.forEach(r=>r.style.display=r.textContent.toLowerCase().includes(cari.value.toLowerCase())?"":"none");
 isi.splice(1,1,cari,pv,...rows)}
 if(menu=="Launch"){
-const f=el("a",FORM_URL?"Ajukan aplikasi, gratis":"Formulir belum dibuka","pil");if(FORM_URL)f.href=FORM_URL;
-const langkah=[["1","Isi formulir","Nama, deskripsi, dan tautan APK"],["2","Diperiksa admin","Keamanan dan kepemilikan dicek"],["3","Tayang","Muncul di Nexora App Store"]].map(([no,j,k])=>{const r=el("div",null,"langkah"),t=el("div");t.append(el("b",j),el("br"),el("small",k));r.append(el("span",no),t);return r});
-isi.push(el("p","Rilis aplikasimu di Nexora, gratis."),...langkah,f,el("p","APK hanya bisa dipasang di Android. Jangan kirim aplikasi bajakan atau modifikasi.","mut"))}
+isi.push(el("p","Rilis aplikasimu di Nexora, gratis."),...langkah,SB_URL?(formKirim=formKirim||buatForm()):el("p","Pengajuan belum dibuka.","mut"),el("p","APK hanya bisa dipasang di Android. Jangan kirim aplikasi bajakan atau modifikasi.","mut"))}
 $("layar").replaceChildren(...isi)}
 function nexora(){
 const s=el("section");s.append(el("h2","Nexora App"));
@@ -222,8 +223,47 @@ const t=el("div",null,"tab");
 const h=el("div");h.id="hasil";
 $("layar").replaceChildren(atas,cari,banner,nexora(),t,h);daftar()}
 function isi(t){apps=csv(t).slice(1).filter(a=>a[0]&&a[0].trim()).map(a=>Array.from({length:10},(_,i)=>(a[i]||"").trim())).reverse();gambar()}
+// Membaca otomatis semua file .apk di folder "apk" pada repo GitHub Pages ini
+async function folder(){
+const pemilik=(location.hostname.match(/^(.+)\.github\.io$/)||[])[1];if(!pemilik)return;
+const repo=location.pathname.split("/")[1]||location.hostname,kunci="nx-apk-"+repo;
+const pakai=d=>{apps=[...contoh,...d.filter(f=>f.type=="file"&&/\.apk$/i.test(f.name)).map(f=>{
+const dasar=f.name.replace(/\.apk$/i,""),game=/^game[-_ ]/i.test(dasar);
+const nama=dasar.replace(/^game[-_ ]/i,"").replace(/[-_]+/g," ").trim()||dasar;
+return [nama,"Nexora",game?"Game":"Aplikasi","Aplikasi Android dari Nexora.","terbaru",new URL("apk/"+encodeURIComponent(f.name),location.origin+location.pathname.replace(/[^\/]*$/,"")).href,(f.size/1048576).toFixed(1).replace(".",",")+" MB","","",""]})];gambar()};
+try{const lama=localStorage.getItem(kunci);if(lama)pakai(JSON.parse(lama))}catch(e){}
+try{const r=await fetch("https://api.github.com/repos/"+pemilik+"/"+repo+"/contents/apk");
+if(!r.ok&&r.status!=404)return;
+const d=r.ok?await r.json():[];pakai(d);simpan(kunci,JSON.stringify(d))}catch(e){}}
+const sbh=x=>({apikey:SB_KEY,Authorization:"Bearer "+SB_KEY,...x});
+async function dariSupabase(){
+if(!SB_URL)return;
+try{const r=await fetch(SB_URL+"/rest/v1/kiriman?select=nama,pengembang,kategori,deskripsi,versi,link,ukuran&disetujui=eq.true",{headers:sbh()});if(!r.ok)return;
+const d=await r.json();apps=[...apps,...d.map(x=>[x.nama,x.pengembang,x.kategori,x.deskripsi,x.versi||"1.0",x.link||"",x.ukuran||"","","",""])];gambar()}catch(e){}}
+let formKirim;
+function buatForm(){
+const f=el("form");
+const isian=(ph,maks)=>{const i=el("input");i.placeholder=ph;i.maxLength=maks;i.required=true;i.setAttribute("aria-label",ph);f.append(i);return i};
+const nama=isian("Nama aplikasi",60),dev=isian("Nama pembuat",60),kontak=isian("Email atau WhatsApp (tidak ditampilkan)",100),versi=isian("Versi, contoh 1.0",20),des=isian("Deskripsi singkat",500);
+const kat=el("select");["Aplikasi","Game"].forEach(k=>kat.append(el("option",k)));kat.setAttribute("aria-label","Kategori");
+const file=el("input");file.type="file";file.accept=".apk";file.required=true;file.setAttribute("aria-label","File APK");
+const kirim=el("button","Kirim APK","utama"),status=el("p",null,"mut");status.setAttribute("role","status");
+f.append(kat,file,kirim,status);
+f.onsubmit=async e=>{e.preventDefault();
+const a=file.files[0];
+if(!/\.apk$/i.test(a.name)){status.textContent="Pilih file berakhiran .apk";return}
+if(a.size>52428800){status.textContent="Ukuran maksimal 50 MB.";return}
+kirim.disabled=true;status.textContent="Mengunggah, jangan tutup halaman…";
+try{
+const jalur=Date.now()+"-"+Math.random().toString(36).slice(2,8)+".apk";
+let r=await fetch(SB_URL+"/storage/v1/object/kiriman/"+jalur,{method:"POST",headers:sbh({"Content-Type":"application/vnd.android.package-archive"}),body:a});if(!r.ok)throw 0;
+r=await fetch(SB_URL+"/rest/v1/kiriman",{method:"POST",headers:sbh({"Content-Type":"application/json",Prefer:"return=minimal"}),body:JSON.stringify({nama:nama.value,pengembang:dev.value,kategori:kat.value,deskripsi:des.value,versi:versi.value,kontak:kontak.value,file_path:jalur,ukuran:(a.size/1048576).toFixed(1).replace(".",",")+" MB"})});if(!r.ok)throw 0;
+f.reset();status.textContent="Terkirim. Admin akan memeriksanya."
+}catch(x){status.textContent="Gagal mengirim. Periksa internet lalu coba lagi."}
+kirim.disabled=false};
+return f}
 async function mulai(){
-if(!CSV_URL){apps=contoh;gambar();return}
+if(!CSV_URL){apps=[...contoh];gambar();await folder();await dariSupabase();return}
 let lama=null;try{lama=localStorage.getItem(CSV_URL)}catch(e){}
 if(lama)isi(lama);
 try{const r=await fetch(CSV_URL);if(!r.ok)throw 0;const t=await r.text();isi(t);try{localStorage.setItem(CSV_URL,t)}catch(e){}}
