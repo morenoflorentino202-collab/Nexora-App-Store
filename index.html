@@ -169,6 +169,8 @@ hitung=Object.fromEntries((await r.json()).map(x=>[x.link,x.jumlah]))}catch(e){h
 await Promise.all([unduhan(),muatRating()]);
 if(menu=="Peringkat"&&$("hasil"))papan($("hasil"))}
 async function catatUnduh(link){
+const ap=apps.find(a=>a[5]==link);if(ap){const p=bacaData("nx-pasang",{});p[kunciApp(ap)]=ap[4];simpan("nx-pasang",JSON.stringify(p))}
+
 const kunci="nx-hit-"+link;if(!SB_URL||baca(kunci))return; // satu perangkat dihitung sekali per aplikasi
 try{const r=await fetch(SB_URL+"/rest/v1/rpc/catat_unduh",{method:"POST",keepalive:true,headers:sbh({"Content-Type":"application/json"}),body:JSON.stringify({p_link:link})});if(r.ok)simpan(kunci,"1")}catch(e){}}
 function papan(kotak){
@@ -243,6 +245,16 @@ const l=el("a","Unduh lewat browser","utama");l.href=a[5];l.rel="noopener norefe
 awal();return w}
 function baca(k){try{return localStorage.getItem(k)||""}catch(e){return ""}}
 function simpan(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}}
+let modeLaunch="baru";
+const bacaData=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
+const kunciApp=a=>(a[0]+"|"+a[1]).toLowerCase().trim();
+function tabLaunch(){const t=el("div",null,"tab");[["baru","Rilis baru"],["update","Update aplikasi"],["riwayat","Riwayat"]].forEach(([k,n])=>{const b=tombol(n,()=>{modeLaunch=k;gambar()});b.setAttribute("aria-current",modeLaunch==k);t.append(b)});t.style.margin="0 0 14px";return t}
+function riwayat(){const w=el("div"),d=bacaData("nx-riwayat",[]);
+if(!d.length)w.append(el("p","Belum ada kiriman dari perangkat ini.","mut"));
+d.forEach(x=>{const r=el("div",null,"langkah"),t=el("div");const tayang=apps.some(a=>kunciApp(a)==x.kunci&&a[4]==x.versi);
+t.append(el("b",x.nama+" v"+x.versi),el("br"),el("small",x.jenis+" • "+x.tgl+" • "+(tayang?"✅ Sudah tayang":"⏳ Belum tayang")));r.append(t);w.append(r)});return w}
+function adaUpdate(){const p=bacaData("nx-pasang",{}),d=apps.filter(a=>p[kunciApp(a)]&&p[kunciApp(a)]!==a[4]);if(!d.length)return "";
+const s=el("section");s.append(el("h2","Update tersedia"));d.forEach(a=>{const i=el("div",null,"info");i.append(el("b",a[0]),el("br"),el("small","v"+p[kunciApp(a)]+" → v"+a[4]));s.append(tautan(a,[ikon(a),i,el("span","Update","pil")],"baris"))});return s}
 function halaman(atas){
 const isi=[atas,el("h2",menu=="Launch"?"Launch aplikasimu":menu)];
 if(menu=="Peringkat"){const h=el("div");h.id="hasil";papan(h);isi.splice(1,1,h)}
@@ -265,7 +277,8 @@ cari.oninput=()=>rows.forEach(r=>r.style.display=r.textContent.toLowerCase().inc
 isi.splice(1,1,cari,pv,...rows)}
 if(menu=="Launch"){
 const langkah=el("div",null,"alur");[["1","Kirim APK"],["2","Diperiksa admin"],["3","Tayang"]].forEach(([no,j])=>{const r=el("div",null,"langkah");r.append(el("span",no),el("b",j));langkah.append(r)});
-isi.push(el("p","Rilis aplikasimu di Nexora, gratis."),langkah,SB_URL?kuota():"",SB_URL?(formKirim=formKirim||buatForm()):el("p","Pengajuan belum dibuka.","mut"),el("p","APK hanya bisa dipasang di Android. Jangan kirim aplikasi bajakan atau modifikasi.","mut"))}
+const isiForm=()=>{formKirim=formKirim||buatForm();formKirim.atur(modeLaunch);return formKirim};
+isi.push(el("p","Rilis atau perbarui aplikasimu di Nexora, gratis."),tabLaunch(),...(modeLaunch=="riwayat"?[riwayat()]:[langkah,SB_URL?kuota():"",SB_URL?isiForm():el("p","Pengajuan belum dibuka.","mut")]),el("p","APK hanya bisa dipasang di Android. Jangan kirim aplikasi bajakan atau modifikasi.","mut"))}
 $("layar").replaceChildren(...isi)}
 function nexora(){
 const s=el("section");s.append(el("h2","Nexora App"));
@@ -291,7 +304,7 @@ const banner=el("div",null,"banner");banner.append(el("b","Karya pembuat indepen
 const t=el("div",null,"tab");
 [["unggul","Diunggulkan"],["Game","Game"],["Aplikasi","Aplikasi"],["az","A–Z"]].forEach(([k,n])=>{const b=tombol(n,()=>{tab=k;gambar()});b.setAttribute("aria-current",tab==k);t.append(b)});
 const h=el("div");h.id="hasil";
-$("layar").replaceChildren(atas,cari,banner,nexora(),t,h);daftar()}
+$("layar").replaceChildren(atas,cari,banner,adaUpdate(),nexora(),t,h);daftar()}
 function isi(t){apps=csv(t).slice(1).filter(a=>a[0]&&a[0].trim()).map(a=>Array.from({length:10},(_,i)=>(a[i]||"").trim())).reverse();gambar()}
 // Membaca otomatis semua file .apk di folder "apk" pada repo GitHub Pages ini
 async function folder(){
@@ -310,7 +323,8 @@ async function dariSupabase(){
 if(!SB_URL)return;
 try{const ambil=k=>fetch(SB_URL+"/rest/v1/kiriman?select=nama,pengembang,kategori,deskripsi,versi,link,ukuran"+k+"&disetujui=eq.true",{headers:sbh()});
 let r=await ambil(",ikon");if(!r.ok)r=await ambil("");if(!r.ok)return;
-const d=await r.json();apps=[...apps,...d.map(x=>[x.nama,x.pengembang,x.kategori,x.deskripsi,x.versi||"1.0",x.link||"",x.ukuran||"","",x.ikon||"",""])];gambar()}catch(e){}}
+const d=await r.json(),baru=new Map();d.map(x=>[x.nama,x.pengembang,x.kategori,x.deskripsi,x.versi||"1.0",x.link||"",x.ukuran||"","",x.ikon||"",""]).forEach(a=>{const l=baru.get(kunciApp(a));if(!l||a[4].localeCompare(l[4],undefined,{numeric:true})>=0){if(l&&!a[8])a[8]=l[8];baru.set(kunciApp(a),a)}});
+apps=[...apps.filter(a=>!baru.has(kunciApp(a))),...baru.values()];gambar()}catch(e){}}
 let formKirim;
 const mb=n=>(n/1048576).toFixed(2).replace(".",",")+" MB";
 let simpanKuota=null,waktuKuota=0;
@@ -350,22 +364,42 @@ return k};
 const kartuApk=kartu(file,"📦","Pilih file APK","Maksimal 50 MB",52428800),kartuIkon=kartu(gbr,"🖼","Pilih ikon (opsional)","PNG/JPG persegi, maksimal 1 MB",1048576);
 const bar=el("div",null,"bar"),alurBar=el("i"),isiBar=el("u");alurBar.append(isiBar);bar.append(alurBar);bar.hidden=true;bar.style.display="none";
 const tampilBar=v=>{bar.hidden=!v;bar.style.display=v?"":"none"};
-f.append(kat,kartuApk,kartuIkon,kirim,bar,status);
+const kunci=el("input");kunci.type="password";kunci.required=true;kunci.minLength=6;kunci.maxLength=60;kunci.autocomplete="off";kunci.setAttribute("aria-label","Kata kunci");
+const awas=el("p","⚠️ PENTING: INGAT dan CATAT kata kunci ini. Tanpa kata kunci yang sama, aplikasimu tidak bisa di-update. Jangan beri tahu siapa pun.");awas.style.cssText="border:1px solid #fbbf24;color:#fbbf24;border-radius:14px;padding:12px;font-size:13px";
+const centang=(teks,wajib)=>{const l=el("label"),c=el("input");c.type="checkbox";c.required=wajib;c.style.cssText="width:auto;margin:0 8px 0 0";l.style.cssText="display:flex;align-items:center;margin:8px 0;font-size:13px";l.append(c,el("span",teks));return [l,c]};
+const [barisLihat,lihat]=centang("Tampilkan kata kunci",false),[barisCatat]=centang("Saya sudah mencatat kata kunci",true);
+lihat.onchange=()=>kunci.type=lihat.checked?"text":"password";
+f.append(kat,awas,kunci,barisLihat,barisCatat,kartuApk,kartuIkon,kirim,bar,status);
+const asal=el("select");asal.setAttribute("aria-label","Aplikasi yang diperbarui");f.prepend(asal);let mode="baru",daftarAsal=[];
+const kunciIsian=v=>{nama.readOnly=dev.readOnly=v;kat.disabled=v};
+asal.onchange=()=>{const a=daftarAsal[asal.value];nama.value=a?a[0]:"";dev.value=a?a[1]:"";if(a)kat.value=a[2]=="Game"?"Game":"Aplikasi";kunciIsian(!!a)};
+f.atur=m=>{const ganti=m!=mode;mode=m;const u=m=="update",lama=daftarAsal[asal.value];daftarAsal=apps.filter(a=>a[5]);
+asal.replaceChildren(el("option","Pilih aplikasi yang diupdate"),...daftarAsal.map((a,i)=>{const o=el("option",a[0]+" (v"+a[4]+")");o.value=i;return o}));asal.firstChild.value="";
+const i=lama?daftarAsal.findIndex(a=>kunciApp(a)==kunciApp(lama)):-1;if(i>=0)asal.value=i;
+asal.hidden=!u;asal.required=u;asal.style.display=u?"":"none";
+if(ganti){asal.value="";nama.value=dev.value="";kunciIsian(false)}
+versi.placeholder=u?"Versi baru, contoh 1.1":"Versi, contoh 1.0";des.placeholder=u?"Apa yang baru?":"Deskripsi singkat";kirim.textContent=u?"Kirim update":"Kirim APK";kunci.placeholder=u?"Kata kunci saat rilis pertama":"Buat kata kunci (minimal 6 karakter)";if(ganti)kunci.value=""};
 f.onsubmit=async e=>{e.preventDefault();
 const a=file.files[0];
+const lamaApp=mode=="update"?daftarAsal[asal.value]:null;
+if(lamaApp&&lamaApp[4]==versi.value.trim()){status.textContent="Nomor versi harus beda dari versi yang sekarang.";return}
 if(!/\.apk$/i.test(a.name)){status.textContent="Pilih file berakhiran .apk";return}
 if(a.size>52428800){status.textContent="Ukuran maksimal 50 MB.";return}
 const g=gbr.files[0];
 if(g&&(!/^image\/(png|jpeg)$/.test(g.type)||g.size>1048576)){status.textContent="Ikon harus PNG/JPG, maksimal 1 MB.";return}
-kirim.disabled=true;status.textContent="Mengunggah, jangan tutup halaman…";
+kirim.disabled=true;status.textContent="Memeriksa kata kunci…";
 try{
+const cek=await fetch(SB_URL+"/rest/v1/rpc/cek_kunci",{method:"POST",headers:sbh({"Content-Type":"application/json"}),body:JSON.stringify({p_nama:nama.value,p_dev:dev.value,p_kunci:kunci.value})});if(!cek.ok)throw 0;
+if(!await cek.json()){status.textContent="Kata kunci salah.";kirim.disabled=false;return}
+status.textContent="Mengunggah, jangan tutup halaman…";
 const jalur=Date.now()+"-"+Math.random().toString(36).slice(2,8)+".apk";
 isiBar.style.width="0";tampilBar(true);
 await unggah(jalur,"application/vnd.android.package-archive",a,(n,total)=>{isiBar.style.width=n/total*100+"%";status.textContent="Mengunggah "+mb(n)+" / "+mb(total)+" ("+Math.floor(n/total*100)+"%). Jangan tutup halaman."});
 let jalurIkon;
 if(g){jalurIkon=jalur.replace(".apk",g.type=="image/png"?".png":".jpg");await unggah(jalurIkon,g.type,g)}
-let r=await fetch(SB_URL+"/rest/v1/kiriman",{method:"POST",headers:sbh({"Content-Type":"application/json",Prefer:"return=minimal"}),body:JSON.stringify({nama:nama.value,pengembang:dev.value,kategori:kat.value,deskripsi:des.value,versi:versi.value,kontak:kontak.value,file_path:jalur,file_ikon:jalurIkon,ukuran:(a.size/1048576).toFixed(1).replace(".",",")+" MB"})});if(!r.ok)throw 0;
-f.reset();file.onchange();gbr.onchange();simpanKuota=null;status.textContent="Terkirim ("+mb(a.size)+"). Admin akan memeriksanya.";rayakan()
+let r=await fetch(SB_URL+"/rest/v1/kiriman",{method:"POST",headers:sbh({"Content-Type":"application/json",Prefer:"return=minimal"}),body:JSON.stringify({kunci:kunci.value,nama:nama.value,pengembang:dev.value,kategori:kat.value,deskripsi:lamaApp?("Baru di v"+versi.value.trim()+": "+des.value+"\n\n"+lamaApp[3].replace(/^Baru di v[^\n]*\n\n/,"")).slice(0,500):des.value,versi:versi.value.trim(),kontak:kontak.value,file_path:jalur,file_ikon:jalurIkon,ukuran:(a.size/1048576).toFixed(1).replace(".",",")+" MB"})});if(!r.ok)throw 0;
+simpan("nx-riwayat",JSON.stringify([{nama:nama.value,versi:versi.value.trim(),kunci:kunciApp([nama.value,dev.value]),jenis:lamaApp?"Update":"Rilis baru",tgl:new Date().toLocaleDateString("id-ID")},...bacaData("nx-riwayat",[])].slice(0,30)));
+f.reset();kunciIsian(false);file.onchange();gbr.onchange();simpanKuota=null;status.textContent="Terkirim ("+mb(a.size)+"). Admin akan memeriksanya.";rayakan()
 }catch(x){status.textContent="Gagal mengirim. Periksa internet lalu coba lagi."}
 kirim.disabled=false;tampilBar(false)};
 return f}
