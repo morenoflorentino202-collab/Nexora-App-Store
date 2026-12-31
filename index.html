@@ -9,7 +9,7 @@
 <style>
 :root{color-scheme:dark}
 *{box-sizing:border-box}
-body{margin:0;background:#000;color:#f5f5f7;font:15px/1.4 system-ui,sans-serif;padding-bottom:110px;overflow-wrap:anywhere}
+body{overflow-x:hidden;margin:0;background:#000;color:#f5f5f7;font:15px/1.4 system-ui,sans-serif;padding-bottom:110px;overflow-wrap:anywhere}
 main{max-width:640px;margin:auto;padding:16px 20px}
 a{color:inherit;text-decoration:none}
 h1{font-size:1.9rem;margin:8px 0 16px}h2{font-size:1.2rem;margin:28px 0 12px}
@@ -76,6 +76,7 @@ h2{display:flex;align-items:center;gap:10px}h2::before{content:"";width:4px;heig
 .petak .pil,.baris .pil,a.pil{background:linear-gradient(110deg,#8b5cf6,#d946ef);border:0;color:#fff;font-weight:700}
 .langkah{display:flex;gap:14px;align-items:center;margin-bottom:10px}
 .langkah>span{width:36px;height:36px;flex:none;border-radius:12px;display:grid;place-items:center;font-weight:800;color:#fff;background:linear-gradient(135deg,#8b5cf6,#ec4899)}
+nav{gap:8px}nav button,nav [aria-current=true]{flex:0 0 min(64px,17.5vw);height:min(64px,17.5vw)}
 #layar{animation:muncul .3s ease-out}@keyframes muncul{from{opacity:0}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){#layar{animation:none}}
 .terang .baris,.terang .langkah{background:#fff}
@@ -94,11 +95,39 @@ select{width:100%;font:inherit;padding:12px;border-radius:14px;background:#19192
 .petak{flex-basis:96px;min-width:0}.petak b,.petak small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.petak b{margin-top:6px}
 form input,form select{margin-bottom:10px}.utama:disabled{opacity:.5}
 *{-webkit-tap-highlight-color:transparent}button,a,.tab{-webkit-user-select:none;user-select:none}
+.emas{color:#fbbf24}#hasil>.tab{margin:0 0 14px}.no{min-width:36px;flex:none;text-align:center;font:800 17px Outfit,sans-serif}
+.baris.juara1{border-color:#fbbf24}.baris.juara2{border-color:#cbd5e1}.baris.juara3{border-color:#d97745}
+.alur{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.alur .langkah{flex-direction:column;gap:6px;text-align:center;font-size:12px;margin:0;padding:10px 4px}
+.pilih{position:relative;display:flex;align-items:center;gap:12px;padding:14px;margin-bottom:10px;border:2px dashed #8b5cf680;border-radius:18px;cursor:pointer}
+.pilih input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.pilih img{width:38px;height:38px;border-radius:12px;object-fit:cover}
+.pilih.salah{border-color:#f87171}.pilih.salah small{color:#f87171}
+form>.bar{margin:10px 0}form .bar u,.langkah .bar u{background:linear-gradient(90deg,#8b5cf6,#ec4899)}
+.terang select{background:#e9e7f4;color:#1c1a2e}
+/* sembunyikan gelembung saat mengetik */
+body:has(input:not([type=file]):focus) nav{display:none!important}
+/* animasi roket setelah APK terkirim */
+.sukses{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:#0b0b1cf0;color:#fff;overflow:hidden;cursor:pointer}
+.roket{position:absolute;left:calc(50% - 40px);bottom:-110px;width:80px;text-align:center;font-size:64px;animation:terbang 1.4s cubic-bezier(.5,0,.8,.6) forwards}
+.roket span{display:inline-block;transform:rotate(-45deg)}
+.roket::after{content:"";display:block;width:8px;height:120px;margin:0 auto;border-radius:8px;background:linear-gradient(#fbbf24,#ec4899,transparent)}
+.pesan{text-align:center;padding:20px;opacity:0;animation:timbul .5s 1.2s cubic-bezier(.2,1.6,.4,1) forwards}
+.pesan b{display:block;font:800 2.6rem Outfit,system-ui,sans-serif}
+@keyframes terbang{to{transform:translateY(calc(-100vh - 320px))}}
+@keyframes timbul{from{opacity:0;transform:scale(.5)}to{opacity:1;transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.roket{display:none}.pesan{animation:none;opacity:1}}
+/* gelembung mengambang, yang dipilih naik */
+nav button{transition:transform .4s cubic-bezier(.3,1.8,.5,1),box-shadow .3s;animation:apung 3s ease-in-out infinite}
+nav button:nth-child(2){animation-delay:-.6s}nav button:nth-child(3){animation-delay:-1.2s}nav button:nth-child(4){animation-delay:-1.8s}nav button:nth-child(5){animation-delay:-2.4s}
+nav button[aria-current=true]{transform:translateY(-18px) scale(1.08);box-shadow:0 14px 28px #ec489988}
+@keyframes apung{0%,100%{translate:0 0}50%{translate:0 -6px}}
+@media(prefers-reduced-motion:reduce){nav button{animation:none;transition:none}}
 </style>
 </head>
 <body>
 <main id="layar">Memuat…</main>
-<nav id="nav"><button data-m="App"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg><span>App</span></button><button data-m="Account"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-8 16-8 16 0"/></svg><span>Account</span></button><button data-m="Setting"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4"/></svg><span>Setting</span></button><button data-m="Launch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg><span>Launch</span></button></nav>
+<nav id="nav"><button data-m="App"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg><span>App</span></button><button data-m="Peringkat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H4c0 3 2 5 4 5M16 6h4c0 3-2 5-4 5M12 13v4M8 20h8M10 17h4v3h-4z"/></svg><span>Peringkat</span></button><button data-m="Account"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-8 16-8 16 0"/></svg><span>Account</span></button><button data-m="Setting"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4"/></svg><span>Setting</span></button><button data-m="Launch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg><span>Launch</span></button></nav>
 <script>
 // === ISI DUA BARIS INI ===
 const FORM_URL="";   // tautan Google Form
@@ -120,6 +149,41 @@ return r}
 function ikon(a){if(aman(a[8])){const i=el("img",null,"ikon");i.src=a[8];i.alt="";i.onerror=()=>i.replaceWith(el("div",a[0][0],"ikon"));return i}return el("div",a[0][0],"ikon")}
 function tautan(a,isi,c){const l=el("a",null,c);l.href="#app-"+apps.indexOf(a);l.append(...isi);return l}
 function tombol(teks,fn){const b=el("button",teks);b.onclick=fn;return b}
+// === PAPAN PERINGKAT ===
+let hitung=null; // null = memuat, false = gagal, objek {link: jumlah}
+let nilai={},kelas="Aplikasi"; // nilai = {link: [jumlah bintang 1..5]}
+const rpc=(nama,data)=>fetch(SB_URL+"/rest/v1/rpc/"+nama,{method:"POST",headers:sbh({"Content-Type":"application/json"}),body:JSON.stringify(data||{})});
+async function muatRating(){
+try{const r=await rpc("rekap_rating");if(!r.ok)throw 0;
+nilai=Object.fromEntries((await r.json()).map(x=>[x.link,[x.s1,x.s2,x.s3,x.s4,x.s5]]))}catch(e){}}
+function rata(link){const s=nilai[link];if(!s)return null;const n=s.reduce((t,x)=>t+x,0);return n?{n,r:s.reduce((t,x,i)=>t+x*(i+1),0)/n,s}:null}
+const bintang=r=>"★".repeat(Math.round(r))+"☆".repeat(5-Math.round(r));
+const angka=r=>r.toFixed(1).replace(".",",");
+async function kirimRating(link,n){
+if(!SB_URL||!aman(link))return;
+let id=baca("nx-perangkat");if(!id){id=Date.now().toString(36)+Math.random().toString(36).slice(2,12);simpan("nx-perangkat",id)}
+try{const r=await rpc("beri_rating",{p_link:link,p_perangkat:id,p_bintang:n});if(r.ok)await muatRating()}catch(e){}}
+async function muatPeringkat(){
+const unduhan=async()=>{try{const r=await fetch(SB_URL+"/rest/v1/unduhan?select=link,jumlah&order=jumlah.desc&limit=1000",{headers:sbh()});if(!r.ok)throw 0;
+hitung=Object.fromEntries((await r.json()).map(x=>[x.link,x.jumlah]))}catch(e){hitung=hitung||false}};
+await Promise.all([unduhan(),muatRating()]);
+if(menu=="Peringkat"&&$("hasil"))papan($("hasil"))}
+async function catatUnduh(link){
+const kunci="nx-hit-"+link;if(!SB_URL||baca(kunci))return; // satu perangkat dihitung sekali per aplikasi
+try{const r=await fetch(SB_URL+"/rest/v1/rpc/catat_unduh",{method:"POST",keepalive:true,headers:sbh({"Content-Type":"application/json"}),body:JSON.stringify({p_link:link})});if(r.ok)simpan(kunci,"1")}catch(e){}}
+function papan(kotak){
+kotak.replaceChildren();
+const t=el("div",null,"tab");
+["Aplikasi","Game"].forEach(k=>{const b=tombol(k,()=>{kelas=k;papan(kotak)});b.setAttribute("aria-current",kelas==k);t.append(b)});
+kotak.append(el("h2","Peringkat "+kelas),t);
+if(!hitung){kotak.append(el("p",hitung===false?"Peringkat belum bisa dimuat.":"Memuat peringkat…","mut"));return}
+const unduh=a=>hitung[a[5]]||0,skor=a=>(rata(a[5])||{r:0}).r;
+const urut=apps.filter(a=>aman(a[5])&&(a[2]=="Game")==(kelas=="Game")).sort((x,y)=>unduh(y)-unduh(x)||skor(y)-skor(x)||x[0].localeCompare(y[0])).slice(0,100);
+if(!urut.length){kotak.append(el("p","Belum ada "+kelas.toLowerCase()+" di sini.","mut"));return}
+urut.forEach((a,n)=>{const i=el("div",null,"info"),v=rata(a[5]),b=el("div",null,"mut");
+if(v)b.append(el("span",bintang(v.r),"emas")," "+angka(v.r)+" ("+v.n+")");else b.textContent="☆☆☆☆☆ Belum dinilai";
+i.append(el("b",a[0]),el("br"),el("small",[a[1],a[6],unduh(a).toLocaleString("id-ID")+" unduhan"].filter(Boolean).join(" • ")),b);
+kotak.append(tautan(a,[el("span","#"+(n+1),"no"),ikon(a),i],"baris"+(n<3?" juara"+(n+1):"")))})}
 function daftar(){
 const kotak=$("hasil");kotak.replaceChildren();
 let d=apps.filter(a=>(tab!="Game"||a[2]=="Game")&&(tab!="Aplikasi"||a[2]!="Game")&&(a[0]+a[1]).toLowerCase().includes(q.toLowerCase()));
@@ -130,27 +194,28 @@ d.slice(0,8).forEach(a=>rak.append(tautan(a,[ikon(a),el("b",a[0]),el("small",a[1
 kotak.append(el("h2","Baru ditambahkan"),rak)}
 else d=[...d].sort((x,y)=>x[0].localeCompare(y[0]));
 kotak.append(el("h2",q?"Hasil pencarian":"Daftar aplikasi"));
-d.forEach(a=>{const i=el("div",null,"info");i.append(el("b",a[0]),el("br"),el("small",a[1]+" • Gratis"));kotak.append(tautan(a,[ikon(a),i,el("span","⤓","pil")],"baris"))})}
+d.forEach(a=>{const i=el("div",null,"info");i.append(el("b",a[0]),el("br"),el("small",[a[1],a[6]||"Gratis"].join(" • ")));kotak.append(tautan(a,[ikon(a),i,el("span","⤓","pil")],"baris"))})}
 function detail(a){
 const kunci="nx-ulas-"+a[0];let ulas=null;try{ulas=JSON.parse(baca(kunci))}catch(e){}
 const bulat=(t,label,fn)=>{const b=tombol(t,fn);b.className="bundar";b.setAttribute("aria-label",label);return b};
+const v=rata(a[5]);
 const atas=el("div",null,"atas"),kanan=el("div",null,"duo");
 kanan.append(bulat("⌕","Cari",()=>{cariBuka=true;menu="App";location.hash=""}),bulat("⋮","Bagikan",()=>{if(navigator.share)navigator.share({title:a[0],url:location.href}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(location.href)}));
 atas.append(bulat("‹","Kembali",()=>location.hash=""),kanan);
 const kepala=el("div",null,"kepala"),i=el("div");
-[a[1],ulas?"★ "+ulas.n+" (kamu)":"Belum ada peringkat",a[6],a[7]&&"Usia "+a[7],"#"+a[2]].filter(Boolean).forEach(t=>i.append(el("div",t,"mut")));
+[a[1],v?"★ "+angka(v.r)+" • "+v.n+" penilai":"Belum ada peringkat",a[6],a[7]&&"Usia "+a[7],"#"+a[2]].filter(Boolean).forEach(t=>i.append(el("div",t,"mut")));
 kepala.append(ikon(a),i);
 const skor=el("div",null,"skor"),kiri=el("div",null,"angka"),grafik=el("div");
-kiri.append(el("strong",ulas?ulas.n+",0":"–"),el("div",ulas?"★".repeat(ulas.n)+"☆".repeat(5-ulas.n):"☆☆☆☆☆","bintang"));
-[5,4,3,2,1].forEach(n=>{const r=el("div",null,"bar"),g=el("i"),isiBar=el("u");isiBar.style.width=ulas&&ulas.n==n?"100%":"0";g.append(isiBar);r.append(el("span",n),g);grafik.append(r)});
+kiri.append(el("strong",v?angka(v.r):"–"),el("div",v?bintang(v.r):"☆☆☆☆☆","bintang"));
+[5,4,3,2,1].forEach(n=>{const r=el("div",null,"bar"),g=el("i"),isiBar=el("u");isiBar.style.width=v?v.s[n-1]/v.n*100+"%":"0";g.append(isiBar);r.append(el("span",n),g);grafik.append(r)});
 skor.append(kiri,grafik);
 const form=el("div");form.hidden=true;const pilih=el("select"),teks=el("input");
 pilih.setAttribute("aria-label","Jumlah bintang");teks.placeholder="Tulis ulasan";teks.maxLength=200;teks.value=ulas?ulas.t:"";
 [5,4,3,2,1].forEach(n=>{const o=el("option",n+" bintang");o.value=n;pilih.append(o)});if(ulas)pilih.value=ulas.n;
-form.append(pilih,teks,tombol("Simpan",()=>{if(simpan(kunci,JSON.stringify({n:+pilih.value,t:teks.value,d:new Date().toLocaleDateString("id-ID",{day:"numeric",month:"short",year:"numeric"})})))gambar()}));
+form.append(pilih,teks,tombol("Simpan",async()=>{if(simpan(kunci,JSON.stringify({n:+pilih.value,t:teks.value,d:new Date().toLocaleDateString("id-ID",{day:"numeric",month:"short",year:"numeric"})}))){await kirimRating(a[5],+pilih.value);gambar()}}));
 const tambah=tombol(ulas?"Ubah peringkat":"Tambah peringkat",()=>form.hidden=!form.hidden);tambah.className="garis";
 const review=el("div");
-if(ulas)review.append(el("p","Kamu  "+"★".repeat(ulas.n)+"  "+ulas.d),el("small","Versi "+a[4]+" • hanya terlihat di perangkat ini"),el("p",ulas.t));
+if(ulas)review.append(el("p","Kamu  "+"★".repeat(ulas.n)+"  "+ulas.d),el("small","Versi "+a[4]+" • tulisan ulasan hanya terlihat di perangkat ini"),el("p",ulas.t));
 const foto=el("div",null,"foto"),gbr=a[9].split(/\s+/).filter(aman);
 gbr.forEach(u=>{const g=el("img");g.src=u;g.alt="Tangkapan layar "+a[0];foto.append(g)});
 if(!gbr.length)[1,2,3].forEach(()=>foto.append(el("div","Belum ada tangkapan layar","kosong")));
@@ -172,14 +237,15 @@ for(;;){if(jeda)await new Promise(s=>lanjut=s);
 const {done,value}=await baca_.read();if(done)break;potong.push(value);n+=value.length;
 info.textContent=mb(n)+(total?" / "+mb(total):"");if(total)cincin.style.setProperty("--p",n/total*100+"%")}
 if(stop.signal.aborted)return;
-const l=el("a");l.href=URL.createObjectURL(new Blob(potong,{type:"application/vnd.android.package-archive"}));l.download=a[0]+".apk";l.click();awal()
+const l=el("a");l.href=URL.createObjectURL(new Blob(potong,{type:"application/vnd.android.package-archive"}));l.download=a[0]+".apk";l.click();catatUnduh(a[5]);awal()
 }catch(e){if(stop.signal.aborted)return;
-const l=el("a","Unduh lewat browser","utama");l.href=a[5];l.rel="noopener noreferrer";w.replaceChildren(l)}}
+const l=el("a","Unduh lewat browser","utama");l.href=a[5];l.rel="noopener noreferrer";l.onclick=()=>catatUnduh(a[5]);w.replaceChildren(l)}}
 awal();return w}
 function baca(k){try{return localStorage.getItem(k)||""}catch(e){return ""}}
 function simpan(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}}
 function halaman(atas){
 const isi=[atas,el("h2",menu=="Launch"?"Launch aplikasimu":menu)];
+if(menu=="Peringkat"){const h=el("div");h.id="hasil";papan(h);isi.splice(1,1,h)}
 if(menu=="Account"){
 const n=el("input");n.placeholder="Nama panggilan";n.value=baca("nx-nama");n.setAttribute("aria-label","Nama panggilan");
 const s=tombol("Simpan",()=>{s.textContent=simpan("nx-nama",n.value)?"Tersimpan":"Gagal menyimpan"});
@@ -198,8 +264,8 @@ baris("🗑","Hapus data","Nama dan pilihan tampilan",()=>{try{["nx-nama","nx-be
 cari.oninput=()=>rows.forEach(r=>r.style.display=r.textContent.toLowerCase().includes(cari.value.toLowerCase())?"":"none");
 isi.splice(1,1,cari,pv,...rows)}
 if(menu=="Launch"){
-const langkah=[["1","Kirim aplikasi","Isi data dan pilih file APK"],["2","Diperiksa admin","Keamanan dan kepemilikan dicek"],["3","Tayang","Muncul di Nexora App Store"]].map(([no,j,k])=>{const r=el("div",null,"langkah"),t=el("div");t.append(el("b",j),el("br"),el("small",k));r.append(el("span",no),t);return r});
-isi.push(el("p","Rilis aplikasimu di Nexora, gratis."),...langkah,SB_URL?kuota():"",SB_URL?(formKirim=formKirim||buatForm()):el("p","Pengajuan belum dibuka.","mut"),el("p","APK hanya bisa dipasang di Android. Jangan kirim aplikasi bajakan atau modifikasi.","mut"))}
+const langkah=el("div",null,"alur");[["1","Kirim APK"],["2","Diperiksa admin"],["3","Tayang"]].forEach(([no,j])=>{const r=el("div",null,"langkah");r.append(el("span",no),el("b",j));langkah.append(r)});
+isi.push(el("p","Rilis aplikasimu di Nexora, gratis."),langkah,SB_URL?kuota():"",SB_URL?(formKirim=formKirim||buatForm()):el("p","Pengajuan belum dibuka.","mut"),el("p","APK hanya bisa dipasang di Android. Jangan kirim aplikasi bajakan atau modifikasi.","mut"))}
 $("layar").replaceChildren(...isi)}
 function nexora(){
 const s=el("section");s.append(el("h2","Nexora App"));
@@ -246,12 +312,26 @@ try{const ambil=k=>fetch(SB_URL+"/rest/v1/kiriman?select=nama,pengembang,kategor
 let r=await ambil(",ikon");if(!r.ok)r=await ambil("");if(!r.ok)return;
 const d=await r.json();apps=[...apps,...d.map(x=>[x.nama,x.pengembang,x.kategori,x.deskripsi,x.versi||"1.0",x.link||"",x.ukuran||"","",x.ikon||"",""])];gambar()}catch(e){}}
 let formKirim;
+const mb=n=>(n/1048576).toFixed(2).replace(".",",")+" MB";
+let simpanKuota=null,waktuKuota=0;
 function kuota(){
 const w=el("div",null,"langkah"),t=el("div"),ket=el("b","Memeriksa penyimpanan…"),g=el("i"),u=el("u");
 t.style.flex=1;g.append(u);const bar=el("div",null,"bar");bar.append(g);t.append(ket,bar);w.append(t);
-fetch(SB_URL+"/rest/v1/rpc/pakai_storage",{method:"POST",headers:sbh({"Content-Type":"application/json"}),body:"{}"}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(n=>{
-const sisa=Math.max(0,1024-n/1048576);ket.textContent="Sisa penyimpanan sekitar "+Math.round(sisa)+" MB dari 1 GB";u.style.width=(100-sisa/10.24)+"%"}).catch(()=>{ket.textContent="Info penyimpanan belum tersedia"});
+if(!simpanKuota||Date.now()-waktuKuota>60000){waktuKuota=Date.now();simpanKuota=rpc("pakai_storage").then(r=>{if(!r.ok)throw 0;return r.json()})}
+simpanKuota.then(n=>{const sisa=Math.max(0,1024-n/1048576);ket.textContent="Terpakai "+mb(n)+" • Sisa "+Math.round(sisa)+" MB";u.style.width=Math.min(100,n/1048576/10.24)+"%"}).catch(()=>{simpanKuota=null;ket.textContent="Info penyimpanan belum tersedia"});
 return w}
+// XHR dipakai karena fetch tidak bisa menampilkan progres unggah
+function unggah(jalur,jenis,isiFile,maju){
+return new Promise((ok,gagal)=>{const x=new XMLHttpRequest();x.open("POST",SB_URL+"/storage/v1/object/kiriman/"+jalur);
+Object.entries(sbh({"Content-Type":jenis})).forEach(([k,v])=>x.setRequestHeader(k,v));
+if(maju)x.upload.onprogress=e=>maju(e.loaded,e.total);
+x.onload=()=>x.status<300?ok():gagal();x.onerror=x.onabort=()=>gagal();x.send(isiFile)})}
+function rayakan(){
+const l=el("div",null,"sukses"),r=el("div",null,"roket"),p=el("div",null,"pesan");
+l.setAttribute("role","alertdialog");l.setAttribute("aria-label","Complete, APK terkirim");
+r.append(el("span","🚀"));r.setAttribute("aria-hidden","true");
+p.append(el("b","COMPLETE!"),el("div","APK terkirim. Menunggu pemeriksaan admin."));
+l.append(r,p);l.onclick=()=>l.remove();document.body.append(l);setTimeout(()=>l.remove(),4000)}
 function buatForm(){
 const f=el("form");
 const isian=(ph,maks)=>{const i=el("input");i.placeholder=ph;i.maxLength=maks;i.required=true;i.setAttribute("aria-label",ph);f.append(i);return i};
@@ -260,7 +340,17 @@ const kat=el("select");["Aplikasi","Game"].forEach(k=>kat.append(el("option",k))
 const file=el("input");file.type="file";file.accept=".apk";file.required=true;file.setAttribute("aria-label","File APK");
 const gbr=el("input");gbr.type="file";gbr.accept="image/png,image/jpeg";gbr.setAttribute("aria-label","Ikon aplikasi");
 const kirim=el("button","Kirim APK","utama"),status=el("p",null,"mut");status.setAttribute("role","status");
-f.append(kat,el("small","File APK"),file,el("small","Ikon (opsional, PNG/JPG persegi, maks. 1 MB)"),gbr,kirim,status);
+const kartu=(input,lambang,judul,ket,maks)=>{const k=el("label",null,"pilih"),ik=el("span",lambang,"ik"),t=el("span",null,"teks"),b=el("b",judul),sm=el("small",ket);t.append(b,sm);k.append(ik,t,input);
+let url;
+input.onchange=()=>{const d=input.files[0];if(url){URL.revokeObjectURL(url);url=null}
+ik.replaceChildren(lambang);b.textContent=d?d.name:judul;sm.textContent=d?mb(d.size)+(d.size>maks?" • terlalu besar":""):ket;
+k.classList.toggle("salah",!!d&&d.size>maks);
+if(d&&/^image\//.test(d.type)){const im=el("img");im.alt="";im.src=url=URL.createObjectURL(d);ik.replaceChildren(im)}};
+return k};
+const kartuApk=kartu(file,"📦","Pilih file APK","Maksimal 50 MB",52428800),kartuIkon=kartu(gbr,"🖼","Pilih ikon (opsional)","PNG/JPG persegi, maksimal 1 MB",1048576);
+const bar=el("div",null,"bar"),alurBar=el("i"),isiBar=el("u");alurBar.append(isiBar);bar.append(alurBar);bar.hidden=true;bar.style.display="none";
+const tampilBar=v=>{bar.hidden=!v;bar.style.display=v?"":"none"};
+f.append(kat,kartuApk,kartuIkon,kirim,bar,status);
 f.onsubmit=async e=>{e.preventDefault();
 const a=file.files[0];
 if(!/\.apk$/i.test(a.name)){status.textContent="Pilih file berakhiran .apk";return}
@@ -270,14 +360,14 @@ if(g&&(!/^image\/(png|jpeg)$/.test(g.type)||g.size>1048576)){status.textContent=
 kirim.disabled=true;status.textContent="Mengunggah, jangan tutup halaman…";
 try{
 const jalur=Date.now()+"-"+Math.random().toString(36).slice(2,8)+".apk";
-let r=await fetch(SB_URL+"/storage/v1/object/kiriman/"+jalur,{method:"POST",headers:sbh({"Content-Type":"application/vnd.android.package-archive"}),body:a});if(!r.ok)throw 0;
+isiBar.style.width="0";tampilBar(true);
+await unggah(jalur,"application/vnd.android.package-archive",a,(n,total)=>{isiBar.style.width=n/total*100+"%";status.textContent="Mengunggah "+mb(n)+" / "+mb(total)+" ("+Math.floor(n/total*100)+"%). Jangan tutup halaman."});
 let jalurIkon;
-if(g){jalurIkon=jalur.replace(".apk",g.type=="image/png"?".png":".jpg");
-r=await fetch(SB_URL+"/storage/v1/object/kiriman/"+jalurIkon,{method:"POST",headers:sbh({"Content-Type":g.type}),body:g});if(!r.ok)throw 0}
-r=await fetch(SB_URL+"/rest/v1/kiriman",{method:"POST",headers:sbh({"Content-Type":"application/json",Prefer:"return=minimal"}),body:JSON.stringify({nama:nama.value,pengembang:dev.value,kategori:kat.value,deskripsi:des.value,versi:versi.value,kontak:kontak.value,file_path:jalur,file_ikon:jalurIkon,ukuran:(a.size/1048576).toFixed(1).replace(".",",")+" MB"})});if(!r.ok)throw 0;
-f.reset();status.textContent="Terkirim. Admin akan memeriksanya."
+if(g){jalurIkon=jalur.replace(".apk",g.type=="image/png"?".png":".jpg");await unggah(jalurIkon,g.type,g)}
+let r=await fetch(SB_URL+"/rest/v1/kiriman",{method:"POST",headers:sbh({"Content-Type":"application/json",Prefer:"return=minimal"}),body:JSON.stringify({nama:nama.value,pengembang:dev.value,kategori:kat.value,deskripsi:des.value,versi:versi.value,kontak:kontak.value,file_path:jalur,file_ikon:jalurIkon,ukuran:(a.size/1048576).toFixed(1).replace(".",",")+" MB"})});if(!r.ok)throw 0;
+f.reset();file.onchange();gbr.onchange();simpanKuota=null;status.textContent="Terkirim ("+mb(a.size)+"). Admin akan memeriksanya.";rayakan()
 }catch(x){status.textContent="Gagal mengirim. Periksa internet lalu coba lagi."}
-kirim.disabled=false};
+kirim.disabled=false;tampilBar(false)};
 return f}
 async function mulai(){
 if(!CSV_URL){apps=[...contoh];gambar();await folder();await dariSupabase();return}
@@ -285,11 +375,16 @@ let lama=null;try{lama=localStorage.getItem(CSV_URL)}catch(e){}
 if(lama)isi(lama);
 try{const r=await fetch(CSV_URL);if(!r.ok)throw 0;const t=await r.text();isi(t);try{localStorage.setItem(CSV_URL,t)}catch(e){}}
 catch(e){if(!lama)$("layar").textContent="Daftar gagal dimuat. Periksa internet lalu muat ulang."}}
-document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{menu=b.dataset.m;gambar();scrollTo(0,0)});
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{const lama=[...b.parentNode.children].findIndex(x=>x.dataset.m==menu),baru=[...b.parentNode.children].indexOf(b);menu=b.dataset.m;gambar();scrollTo(0,0);if(baru!=lama)geser(baru>lama?1:-1);if(menu=="Peringkat")muatPeringkat()});
+// halaman meluncur masuk dari arah tombol yang dipilih
+function geser(arah){
+if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+$("layar").animate([{opacity:0,transform:"translateX("+arah*60+"px) scale(.97)"},{opacity:1,transform:"none"}],{duration:380,easing:"cubic-bezier(.2,.8,.3,1)"})}
 onhashchange=gambar;
 if(baca("nx-terang"))document.body.classList.add("terang");
 if(baca("nx-besar"))document.body.classList.add("besar");
 mulai();
+if(SB_URL)muatRating();
 </script>
 </body>
 </html>
