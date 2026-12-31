@@ -198,7 +198,7 @@ cari.oninput=()=>rows.forEach(r=>r.style.display=r.textContent.toLowerCase().inc
 isi.splice(1,1,cari,pv,...rows)}
 if(menu=="Launch"){
 const langkah=[["1","Kirim aplikasi","Isi data dan pilih file APK"],["2","Diperiksa admin","Keamanan dan kepemilikan dicek"],["3","Tayang","Muncul di Nexora App Store"]].map(([no,j,k])=>{const r=el("div",null,"langkah"),t=el("div");t.append(el("b",j),el("br"),el("small",k));r.append(el("span",no),t);return r});
-isi.push(el("p","Rilis aplikasimu di Nexora, gratis."),...langkah,SB_URL?(formKirim=formKirim||buatForm()):el("p","Pengajuan belum dibuka.","mut"),el("p","APK hanya bisa dipasang di Android. Jangan kirim aplikasi bajakan atau modifikasi.","mut"))}
+isi.push(el("p","Rilis aplikasimu di Nexora, gratis."),...langkah,SB_URL?kuota():"",SB_URL?(formKirim=formKirim||buatForm()):el("p","Pengajuan belum dibuka.","mut"),el("p","APK hanya bisa dipasang di Android. Jangan kirim aplikasi bajakan atau modifikasi.","mut"))}
 $("layar").replaceChildren(...isi)}
 function nexora(){
 const s=el("section");s.append(el("h2","Nexora App"));
@@ -245,6 +245,12 @@ try{const ambil=k=>fetch(SB_URL+"/rest/v1/kiriman?select=nama,pengembang,kategor
 let r=await ambil(",ikon");if(!r.ok)r=await ambil("");if(!r.ok)return;
 const d=await r.json();apps=[...apps,...d.map(x=>[x.nama,x.pengembang,x.kategori,x.deskripsi,x.versi||"1.0",x.link||"",x.ukuran||"","",x.ikon||"",""])];gambar()}catch(e){}}
 let formKirim;
+function kuota(){
+const w=el("div",null,"langkah"),t=el("div"),ket=el("b","Memeriksa penyimpanan…"),g=el("i"),u=el("u");
+t.style.flex=1;g.append(u);const bar=el("div",null,"bar");bar.append(g);t.append(ket,bar);w.append(t);
+fetch(SB_URL+"/rest/v1/rpc/pakai_storage",{method:"POST",headers:sbh({"Content-Type":"application/json"}),body:"{}"}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(n=>{
+const sisa=Math.max(0,1024-n/1048576);ket.textContent="Sisa penyimpanan sekitar "+Math.round(sisa)+" MB dari 1 GB";u.style.width=(100-sisa/10.24)+"%"}).catch(()=>{ket.textContent="Info penyimpanan belum tersedia"});
+return w}
 function buatForm(){
 const f=el("form");
 const isian=(ph,maks)=>{const i=el("input");i.placeholder=ph;i.maxLength=maks;i.required=true;i.setAttribute("aria-label",ph);f.append(i);return i};
