@@ -476,11 +476,22 @@ if(!simpanKuota||Date.now()-waktuKuota>60000){waktuKuota=Date.now();simpanKuota=
 simpanKuota.then(n=>{const sisa=Math.max(0,1024-n/1048576);ket.textContent="Terpakai "+mb(n)+" • Sisa "+Math.round(sisa)+" MB";u.style.width=Math.min(100,n/1048576/10.24)+"%"}).catch(()=>{simpanKuota=null;ket.textContent="Info penyimpanan belum tersedia"});
 return w}
 // XHR dipakai karena fetch tidak bisa menampilkan progres unggah
-function unggah(jalur,jenis,isiFile,maju){
+async function unggah(jalur,jenis,isiFile,maju){
+const label=isiFile.name||"tangkapan layar";
+let isi;
+// baca dulu ke memori: di Android, file pilihan kadang sudah tidak bisa dibaca saat diunggah
+try{isi=await isiFile.arrayBuffer()}catch(e){throw new Error('File "'+label+'" tidak bisa dibaca. Simpan ke folder Download, lalu pilih ulang.')}
+for(let coba=1;;coba++){
+try{return await sekaliUnggah(jalur,jenis,new Blob([isi],{type:jenis}),maju)}
+catch(e){
+if(!e.putus)throw e;
+if(coba>=2)throw new Error('Unggahan "'+label+'" terputus. Coba buka toko di Chrome biasa atau pakai jaringan lain.');
+await new Promise(r=>setTimeout(r,1500))}}}
+function sekaliUnggah(jalur,jenis,isiFile,maju){
 return new Promise((ok,gagal)=>{const x=new XMLHttpRequest();x.open("POST",SB_URL+"/storage/v1/object/kiriman/"+jalur);
 Object.entries(sbh({"Content-Type":jenis})).forEach(([k,v])=>x.setRequestHeader(k,v));
 if(maju)x.upload.onprogress=e=>maju(e.loaded,e.total);
-x.onload=()=>{if(x.status<300)return ok();let m="";try{m=JSON.parse(x.responseText).message||""}catch(e){}gagal(new Error("Server menolak file ("+x.status+") "+m))};x.onerror=x.onabort=()=>gagal(new Error("Unggahan terputus."));x.send(isiFile)})}
+x.onload=()=>{if(x.status<300||/already exists|Duplicate/i.test(x.responseText))return ok();let m="";try{m=JSON.parse(x.responseText).message||""}catch(e){}gagal(new Error("Server menolak file ("+x.status+") "+m))};x.onerror=x.onabort=()=>gagal(Object.assign(new Error("Unggahan terputus."),{putus:true}));x.send(isiFile)})}
 // perkecil tangkapan layar agar hemat penyimpanan
 async function kecilkan(f){
 const b=await createImageBitmap(f),k=Math.min(1,1280/Math.max(b.width,b.height)),c=document.createElement("canvas");
