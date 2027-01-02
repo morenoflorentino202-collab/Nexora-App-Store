@@ -125,6 +125,8 @@ nav button[aria-current=true]{transform:translateY(-18px) scale(1.08);box-shadow
 @media(prefers-reduced-motion:reduce){nav button{animation:none;transition:none}}
 .kartu{background:#8b5cf612;border:1px solid #ffffff12;border-radius:18px;padding:14px;margin-top:12px}.kartu>img{width:56px;height:56px;border-radius:18px;object-fit:cover;float:right}
 .aksi{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.aksi .utama{width:auto;padding:0 20px;border-radius:14px}.aksi .bahaya{background:#5b1f2e;color:#fff}.awas{color:#fbbf24}.isi{white-space:pre-line}
+.banner{min-height:0;padding:12px 16px;border-radius:18px}.banner b{font-size:1.1rem}.banner span{font-size:.8rem}.banner::after{font-size:64px;top:-10px}
+button.set.nx{margin:12px 0 8px}.nx .panah{font-size:1.6rem}
 </style>
 </head>
 <body>
@@ -297,14 +299,19 @@ const langkah=el("div",null,"alur");[["1","Kirim APK"],["2","Diperiksa admin"],[
 const isiForm=()=>{formKirim=formKirim||buatForm();formKirim.atur(modeLaunch);return formKirim};
 isi.push(el("p","Rilis atau perbarui aplikasimu di Nexora, gratis."),tabLaunch(),...(modeLaunch=="riwayat"?[riwayat()]:[langkah,SB_URL?kuota():"",SB_URL?isiForm():el("p","Pengajuan belum dibuka.","mut")]),el("p","APK hanya bisa dipasang di Android. Jangan kirim aplikasi bajakan atau modifikasi.","mut"))}
 $("layar").replaceChildren(...isi)}
+let nexoraBuka=false;
 function nexora(){
-const s=el("section");s.append(el("h2","Nexora App"));
+const s=el("section"),isiNx=el("div"),info=el("span",null,"teks"),panah=el("span",null,"panah");
+info.append(el("b","Nexora App"),el("small","Check Nexora App"));
+const kartu=tombol("",()=>{nexoraBuka=!nexoraBuka;atur()});kartu.className="set nx";kartu.append(el("span","✦","ik"),info,panah);
+const atur=()=>{isiNx.hidden=!nexoraBuka;panah.textContent=nexoraBuka?"⌃":"›";kartu.setAttribute("aria-expanded",nexoraBuka)};
+s.append(kartu,isiNx);atur();
 const baris=(a,info,aksi)=>{const i=el("div",null,"info");i.append(el("b",a[0]),el("br"),el("small",info));return [ikon(a),i,el("span",aksi,"pil")]};
 const chat=el("a",null,"baris");chat.href="https://morenoflorentino202-collab.github.io/Nexora-Chat/";
 chat.append(...baris(["Nexora Chat","","","","","","","",""],"Aplikasi web","Buka"));
 const apk=apps.find(x=>/^nexora\b/i.test(x[1])&&x[0].toLowerCase()=="nexora chat");
-s.append(apk?tautan(apk,baris(apk,"Aplikasi Android","⤓"),"baris"):chat);
-apps.filter(a=>/^nexora\b/i.test(a[1])&&a[0].toLowerCase()!="nexora chat").forEach(a=>s.append(tautan(a,baris(a,a[2],"⤓"),"baris")));
+isiNx.append(apk?tautan(apk,baris(apk,"Aplikasi Android","⤓"),"baris"):chat);
+apps.filter(a=>/^nexora\b/i.test(a[1])&&a[0].toLowerCase()!="nexora chat").forEach(a=>isiNx.append(tautan(a,baris(a,a[2],"⤓"),"baris")));
 return s}
 // ketuk logo 5x berturut-turut untuk membuka Admin (tetap perlu kata sandi)
 let ketukLogo=0,waktuKetuk=0;
